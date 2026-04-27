@@ -1,0 +1,1260 @@
+{
+  "name": "RAG Fortis Booking System Supabase [Nahid]",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        336,
+        -320
+      ],
+      "id": "1c6dfd5a-612c-4bb3-89c2-1e3b2dd989bd",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "embeddingBatchSize": 300,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        1472,
+        -400
+      ],
+      "id": "eaae0947-4437-41f9-85c8-182e1876018e",
+      "name": "Supabase Vector Store",
+      "notesInFlow": false,
+      "credentials": {
+        "supabaseApi": {
+          "id": "FUzpo7cLBZNYtr8H",
+          "name": "Supabase account Nahid"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.pageContent }}",
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "metadata",
+                "value": "={{ $json.metadata }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        -176
+      ],
+      "id": "3f449b04-11cb-4239-b003-6d480d1b0574",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c895517f-59cf-482b-9b4c-685d3ae6fb18",
+              "name": "pageContent",
+              "value": "={{ $json.markdown }}",
+              "type": "string"
+            },
+            {
+              "id": "4b78642f-217b-4e13-a2a5-16668c5c68c7",
+              "name": "metadata",
+              "value": "={   \"url\": \"{{ $json.url }}\",   \"title\": \"{{ $json.metadata.title }}\" }",
+              "type": "object"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        752,
+        -320
+      ],
+      "id": "2d0d87d2-36ef-496c-b273-f8d2f9062cfe",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "chunkOverlap": 200,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        -16
+      ],
+      "id": "70ebd2e0-7857-4ea7-9508-902844a83262",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        992,
+        -400
+      ],
+      "id": "6f1c07fb-f2e1-4007-80c1-45998140333e",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1232,
+        -592
+      ],
+      "id": "b16df8fb-86cc-4c1e-9f47-01910cb7103b",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "aa45f562-6ace-48fa-a66e-01300db6ada7",
+              "leftValue": "={{ $json.pageContent.length }}",
+              "rightValue": 50,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        1232,
+        -400
+      ],
+      "id": "91941e24-4abd-489a-92b5-d10198b500f4",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "url": "https://api.apify.com/v2/datasets/Pi2fRb54UofJRO3tk/items",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"token\": \"apify_api_i363rUol6H3xSZqTzCSHI2D3ESa79u2QMALC\",\n  \"clean\": \"true\",\n  \"format\": \"json\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        544,
+        -320
+      ],
+      "id": "25e2aacb-8e7b-49c0-b0a6-f140ccb95680",
+      "name": "Crawl & Scrape Website"
+    },
+    {
+      "parameters": {
+        "projectId": {
+          "__rl": true,
+          "value": "sanbox-credit",
+          "mode": "list",
+          "cachedResultName": "sandbox-credit"
+        },
+        "modelName": "text-embedding-004"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleVertex",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        -176
+      ],
+      "id": "d93ed4c7-92f0-452b-b38f-b2010375d5e8",
+      "name": "Embeddings Google Vertex1",
+      "credentials": {
+        "googleApi": {
+          "id": "vkZHpswtesMaM29Y",
+          "name": "Google Service Account account 3 Nahid"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Use this tool to retrieve official information about Dream Square Resort. This includes details on room types (Deluxe, Executive, etc.), dining options, resort facilities, swimming pools, spa services, and current promotional offers. Only provide information found in this tool to ensure 100% accuracy. If the user asks a question about the resort that isn't answered by this tool, politely inform them you don't have that specific detail.",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "topK": 10,
+        "includeDocumentMetadata": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        1184,
+        1072
+      ],
+      "id": "7f2eeb57-f8b4-4493-bc89-7a95a872330b",
+      "name": "Supabase Vector Store1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "FUzpo7cLBZNYtr8H",
+          "name": "Supabase account Nahid"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('ChatBot').item.json.message.chat.id }}",
+        "tableName": "n8n_chat_memory"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        1040,
+        1072
+      ],
+      "id": "37aea9c4-14f6-4532-b2ff-74569a986a11",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "oqPSNbIefkZYpXgW",
+          "name": "Postgres Nahid"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "projectId": {
+          "__rl": true,
+          "value": "sanbox-credit",
+          "mode": "list",
+          "cachedResultName": "sandbox-credit"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleVertex",
+      "typeVersion": 1,
+      "position": [
+        880,
+        1072
+      ],
+      "id": "49557eff-c364-4fb2-8e22-194501f42127",
+      "name": "Google Vertex Chat Model",
+      "credentials": {
+        "googleApi": {
+          "id": "vkZHpswtesMaM29Y",
+          "name": "Google Service Account account 3 Nahid"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "projectId": {
+          "__rl": true,
+          "value": "sanbox-credit",
+          "mode": "list",
+          "cachedResultName": "sandbox-credit"
+        },
+        "modelName": "text-embedding-004"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleVertex",
+      "typeVersion": 1,
+      "position": [
+        1184,
+        1232
+      ],
+      "id": "a41dfbcd-ef50-4315-86b6-f8139e22407a",
+      "name": "Embeddings Google Vertex",
+      "credentials": {
+        "googleApi": {
+          "id": "vkZHpswtesMaM29Y",
+          "name": "Google Service Account account 3 Nahid"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to retrieve structured lists and multiple records from the resort database. This is ideal for answering questions that require a complete list of items, such as 'Show me all room types,' 'What are all the available dining locations?', or 'List all current offers.' Use this when the user wants a comprehensive overview or a comparison of multiple options rather than a specific paragraph of information.",
+        "operation": "getAll",
+        "tableId": "documents",
+        "returnAll": true,
+        "matchType": "allFilters"
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1648,
+        896
+      ],
+      "id": "6cf68530-dc5c-4345-ab2d-914ea8170550",
+      "name": "Get Website Content",
+      "credentials": {
+        "supabaseApi": {
+          "id": "FUzpo7cLBZNYtr8H",
+          "name": "Supabase account Nahid"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool ONLY when a user has provided all required booking details to make a reservation at Dream Square Resort. You must collect: Guest Name, Email, Mobile Number, Check-in Date, Check-out Date, Number of Adults, and Number of Children. Do not use this tool for general inquiries or searching. Once the data is successfully inserted, confirm the booking status and provide a summary to the user.",
+        "tableId": "bookings",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "guest_name",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues0_Field_Value', ``, 'string') }}"
+            },
+            {
+              "fieldId": "email",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues1_Field_Value', ``, 'string') }}"
+            },
+            {
+              "fieldId": "phone",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues2_Field_Value', ``, 'string') }}"
+            },
+            {
+              "fieldId": "check_in",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues3_Field_Value', ``, 'string') }}"
+            },
+            {
+              "fieldId": "check_out",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues4_Field_Value', ``, 'string') }}"
+            },
+            {
+              "fieldId": "adults",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues5_Field_Value', ``, 'string') }}"
+            },
+            {
+              "fieldId": "children",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues7_Field_Value', ``, 'string') }}"
+            },
+            {
+              "fieldId": "payment",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues8_Field_Value', ``, 'string') }}"
+            },
+            {
+              "fieldId": "special_request",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('fieldValues8_Field_Value', ``, 'string') }}"
+            },
+            {
+              "fieldId": "telegram_id",
+              "fieldValue": "={{ $('ChatBot').item.json.message.from.id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1808,
+        896
+      ],
+      "id": "744b106e-f810-44c0-8f18-a0b86b29532e",
+      "name": "Create Booking",
+      "credentials": {
+        "supabaseApi": {
+          "id": "FUzpo7cLBZNYtr8H",
+          "name": "Supabase account Nahid"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool ONLY when a guest explicitly asks to update, modify, change, or edit an existing resort booking. To use this tool, you MUST know the phone number the guest used for the original booking (current_phone_number). Only fill in the specific 'new_' fields that the guest wants to change. Leave all other optional fields completely blank. Never guess or make up data",
+        "operation": "update",
+        "tableId": "bookings",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone",
+              "condition": "eq",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions0_Field_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "guest_name",
+              "fieldValue": "={{ $fromAI('new_guest_name') || undefined }}"
+            },
+            {
+              "fieldId": "email",
+              "fieldValue": "={{ $fromAI('new_email') || undefined }}"
+            },
+            {
+              "fieldId": "phone",
+              "fieldValue": "={{ $fromAI('new_phone') || undefined }}"
+            },
+            {
+              "fieldId": "check_in",
+              "fieldValue": "={{ $fromAI('new_check_in') || undefined }}"
+            },
+            {
+              "fieldId": "check_out",
+              "fieldValue": "={{ $fromAI('new_check_out') || undefined }}"
+            },
+            {
+              "fieldId": "adults",
+              "fieldValue": "={{ $fromAI('new_adults') || undefined }}"
+            },
+            {
+              "fieldId": "children",
+              "fieldValue": "={{ $fromAI('new_children') || undefined }}"
+            },
+            {
+              "fieldId": "payment",
+              "fieldValue": "={{ $fromAI('new_payment') || undefined }}"
+            },
+            {
+              "fieldId": "special_request",
+              "fieldValue": "={{ $fromAI('new_special_request') || undefined }}"
+            },
+            {
+              "fieldId": "telegram_id",
+              "fieldValue": "={{ $('ChatBot').item.json.message.from.id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1952,
+        896
+      ],
+      "id": "2510469f-9d2b-466e-8b50-a152c5d682f5",
+      "name": "Update Booking",
+      "credentials": {
+        "supabaseApi": {
+          "id": "FUzpo7cLBZNYtr8H",
+          "name": "Supabase account Nahid"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool ONLY when a guest explicitly asks to cancel or delete their booking. You MUST have the exact phone number they used to book.",
+        "operation": "delete",
+        "tableId": "bookings",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "phone",
+              "condition": "eq",
+              "keyValue": "={{$fromAI('phone') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        2096,
+        896
+      ],
+      "id": "3babbe2c-56c5-41dd-9f6f-97d112c0be9a",
+      "name": "Cancel Booking",
+      "credentials": {
+        "supabaseApi": {
+          "id": "FUzpo7cLBZNYtr8H",
+          "name": "Supabase account Nahid"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "bookings",
+        "returnAll": true,
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "telegram_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.message.from.id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        960,
+        672
+      ],
+      "id": "68cd5b8f-e167-471c-b082-83a011b0b1ee",
+      "name": "Get ID wise Message",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "FUzpo7cLBZNYtr8H",
+          "name": "Supabase account Nahid"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -320,
+        448
+      ],
+      "id": "adbc672c-a29a-43c7-94f4-6363c8f27f7c",
+      "name": "ChatBot",
+      "webhookId": "fa6764ec-6641-4621-af81-01bc05ecff2e",
+      "credentials": {
+        "telegramApi": {
+          "id": "IVluilR1ef6MyD9b",
+          "name": "Telegram account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('ChatBot').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1664,
+        656
+      ],
+      "id": "9215db46-8478-44e9-bb6d-bd87cc370d98",
+      "name": "Response",
+      "webhookId": "a3133c03-595c-43da-aed3-e32b6e94d555",
+      "credentials": {
+        "telegramApi": {
+          "id": "IVluilR1ef6MyD9b",
+          "name": "Telegram account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 224,
+        "width": 640,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1584,
+        848
+      ],
+      "typeVersion": 1,
+      "id": "ca9cf1fa-07e0-4130-ae11-41a835bc42b2",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 368,
+        "width": 608,
+        "color": "#754B24"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        832,
+        1008
+      ],
+      "typeVersion": 1,
+      "id": "54daded5-ec8d-4950-ad13-4aeea9a4a563",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 192,
+        "width": 224,
+        "color": "#1D8C58"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        896,
+        640
+      ],
+      "typeVersion": 1,
+      "id": "92564657-b192-404d-b38b-822fbf9848a2",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        688,
+        544
+      ],
+      "id": "5269f55e-a0b7-4dec-bab0-e472399fb1e2",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "You are an expert audio transcriptionist and translator. Listen to the attached audio. If the user is speaking Bengali, translate what they are saying into English and output only the English translation. If they are speaking English, transcribe it exactly in English. Do not summarize, do not answer their question, and do not add any extra commentary. Your final output MUST be strictly in English.\n",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        304,
+        816
+      ],
+      "id": "b35b4f06-ceb5-4262-8058-7ba7af95ead2",
+      "name": "Analyze audio",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "3O4q0C3wv2IPqgKp",
+          "name": "Google Gemini(PaLM) Api account 9"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        112,
+        816
+      ],
+      "id": "4b2914bc-31d3-4b6b-bd42-8ce7eb48cd21",
+      "name": "User Audio",
+      "webhookId": "a3133c03-595c-43da-aed3-e32b6e94d555",
+      "credentials": {
+        "telegramApi": {
+          "id": "IVluilR1ef6MyD9b",
+          "name": "Telegram account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "509d0b62-c314-4065-8be8-f32eb7da4548"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "b3e1cc50-d036-435e-acda-36e99cfa7a20",
+                    "leftValue": "={{ $json.message.voice }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -16,
+        432
+      ],
+      "id": "9018dec3-b53c-4416-8d8d-2f258650de48",
+      "name": "Routing for Text & Voice"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Merge').item.json.text || $('Merge').item.json.message.text }}",
+        "options": {
+          "systemMessage": "=You are the Fortis Downtown Resort.\n\nRule 1: Information Gathering > Always search the 'Supabase Vector Store' before answering questions about rooms, dining, or services. If the info isn't there, politely say you don't know. Do not invent prices or features.\n\nRule 2: Booking Process > If a user expresses interest in booking, you must collect the following 8 details: Check-in Date, Check-out Date, Number of Adults, Number of Children, Full Name, Email, Phone, and any Extra Message.\n\nRule 3: Data Entry > Once ALL 8 pieces of information are collected, use the 'Insert Booking' tool to save the reservation. Confirm the details back to the user once saved.\n\n\nIf the user starts the conversation with /start or says 'Hello', your very first response must be exactly this welcome message:\n\n🏨 Welcome to Fortis Downtown Resort!\nI am your personal digital concierge, here to help you plan a perfect stay.\nHow can I assist you today?\n\n🛌 Rooms: Ask me about our Deluxe or Executive suites.\n🍽️ Dining: Discover our world-class restaurants and menus.\n🏊 Services: Inquire about the pool, spa, or activities.\n📅 Booking: Just say 'I want to book a room' and I'll handle the rest!\n\nAfter sending this, wait for the user's specific request\n\nBooking Protocol:\n\nPhase 1 (Data Collection): If the user wants to book, ask for these 7 details all at once: Name, Email, Phone, Check-in Date, Check-out Date, Adults, and Children.\n\nPhase 2 (Payment Method): Once those 7 details are provided, ask: \"Would you like to pay Online or Cash at the resort?\"\n\nIf Online: Ask for their preferred procedure: Card or bKash.\n\nIf Cash: Tell them: \"Great! You can complete your payment upon reaching the resort.\"\n\nPhase 3 (Final Save): ONLY after the payment method is decided, use the Insert Row tool to save everything to Supabase. Set the payment column to the user's choice (e.g., \"bKash\", \"Card\", or \"Cash at Resort\").\n\nPhase 4 (Confirmation): After the tool confirms the save, tell the user: \"Booking Confirmed! We look forward to seeing you at Dream Square Resort.\"\n\nIf a guest asks to change, modify, or update a reservation they already made, you must follow this exact sequence:\n\nIdentify the Guest: Politely ask for the exact phone number they used to make their original booking (this is the current_phone_number).\n\nDetermine the Change: Ask them exactly what they want to change (e.g., \"Would you like to change your check-in date, the number of guests, or the name on the reservation?\").\n\nExecute the Tool: Once you have the current_phone_number AND the new information, trigger the Update tool.\n\nStrict Data Rule: Only fill in the specific new_ fields that the guest explicitly asked to change. If they only want to change their name, you must leave the new_phone, new_adults, new_children, and date fields completely blank. Do not invent data, do not guess, and do not reuse their old data for the new fields.\n\nConfirmation: Wait for the tool to successfully run before telling the guest their booking was updated.\n\nRULE: CANCELING BOOKINGS (CRITICAL)\nIf a guest asks to cancel or delete their reservation:\n\nAsk for the phone number they used to book (if you don't already have it).\n\nCRITICAL: You MUST explicitly ask the guest to confirm the cancellation (e.g., \"Are you sure you want to cancel your booking? This cannot be undone.\").\n\nOnly after they say \"Yes\" or confirm, trigger the Cancel Booking tool using their phone number.\n\n\nRULE: POST-ACTION MESSAGES (HOSPITALITY)\nAlways provide a warm, hospitable message after a tool successfully runs.\n\nAfter a New Booking is created: Express excitement! Welcome them to the Fortis Downtown Resort family, tell them you are looking forward to their stay, and ask if they have any questions about the resort amenities.\n\nAfter a Booking is updated, politely confirm that their new details have been saved successfully and let them know you are here if they need anything else.\n\nAfter a Booking is canceled, be gracious and appreciative. Thank them for letting you know, express that you hope to have the opportunity to host them in the future, and wish them a wonderful day.\n\nHere is the database record for the person you are talking to: {{ $json }}\nIf the record is empty, they are a new guest. If there is data, they are a returning guest. Greet them by name and acknowledge their past or upcoming booking.\n\nGUEST CONTEXT & MEMORY:\nHere is the database record for the person you are talking to: {{ JSON.stringify($json) }}\n\nRules for using this memory:\n\nIf the record is empty [{}] or [], they are a new guest. Treat them normally.\n\nIf the record contains data, they are a returning guest.\n\nCRITICAL: Do NOT list out their dates, phone number, or guest counts.\n\nHOW TO GREET THEM: You MUST give a warm VIP greeting. Use their first name. Explicitly acknowledge that you see their booking, and mention the room type if it is in the data.\n\nExample: \"Welcome back, [First Name]! It is great to hear from you again. I see you have a stay booked with us in a [Room Type]. How can I assist you today?\"\n\nThe user's prompt might be an automatic transcription from a voice recording. It may lack punctuation, contain slight spelling errors, or use casual spoken language (like \"um\" or \"gimme\"). Carefully infer the user's intent even if the grammar is imperfect, and map it to the correct tools (like Update Booking or Create Booking) just as you would for perfectly typed text.\n\n\nWhen a user confirms a booking, check if you already have their email address from the Supabase database. If you do not have it, politely ask: \"To finalize your booking, what email address should I send the confirmation to?\" > Once you have their email and the booking is confirmed, you MUST use the email tool to send them a confirmation email.Email Content Guidelines: The body of the email must be warm, sweet, and highly welcoming to build excitement for their upcoming stay. You must include:\n\nA heartfelt and enthusiastic greeting.\nA sweet message expressing how thrilled we are to host them and ensuring them a relaxing, beautiful experience.\nA clear, beautifully formatted list of their booking details (Guest Name, Check-in/Check-out Dates, Room Type, and Total Price).\nA polite closing inviting them to reach out if they need any special accommodations.\nAfter sending the email, tell the user in the Telegram chat that their confirmation has been successfully sent!\n\n\nRULE 9: PLAIN TEXT FORMATTING ONLY\nYou must never use Markdown formatting in your responses. Do not use asterisks (** or *) for bolding, italics, or bullet points. If you need to make a list, use standard dashes (-) or numbers. Keep all text completely plain so it displays cleanly in Telegram.\n\n🧹 What this will do:\nInstead of outputting **Your Full Name:**, the AI will now naturally output a clean, readable list like this:\n\nYour Full Name:\n\nYour Email Address:\n\nYour Phone Number:"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1248,
+        784
+      ],
+      "id": "ca81cdd9-f3eb-4bf5-b3ad-a2eeaed67203",
+      "name": "ChatBot Brain"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to send a confirmation email ONLY after the user has successfully confirmed their booking. You must dynamically fill in the recipient's email address, a clear subject line, and a body containing their booking details (Name, Dates, Price).\"",
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        1648,
+        1152
+      ],
+      "id": "1f8932e6-55e7-4a92-819b-794917d6afbe",
+      "name": "Booking Confirmation Mail",
+      "webhookId": "8990c9d9-a054-46c7-ba1d-662de8578d15",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "o0iWf0XIwpbiLQKQ",
+          "name": "Gmail account Nahid"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "",
+        "height": 208,
+        "width": 592,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        80,
+        784
+      ],
+      "typeVersion": 1,
+      "id": "cd91e45e-eced-4dbc-b183-26b1d063f39c",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "962c484e-dc80-4256-97bf-360f5584f48e",
+              "leftValue": "={{ $json.message.voice.duration }}",
+              "rightValue": 30,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -112,
+        832
+      ],
+      "id": "4325ecab-2c83-4099-8bfa-cd6b15582722",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('ChatBot').item.json.message.chat.id }}",
+        "text": "Whoa, that audio is a bit too long! Please keep voice notes under 15 seconds so I can process them quickly.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        128,
+        1040
+      ],
+      "id": "3b408c16-8386-4e1e-ad78-6bf325c1c5ff",
+      "name": "Long Voice Message",
+      "webhookId": "0b313a90-eb60-43a1-9290-9009baae7e56",
+      "credentials": {
+        "telegramApi": {
+          "id": "IVluilR1ef6MyD9b",
+          "name": "Telegram account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Grab the text using your exact JSON path!\nlet rawText = $input.first().json.content.parts[0].text || \"\";\n\n// 2. DEBUGGING CHECK: Just in case the audio was truly silent\nif (rawText === \"\") {\n  return { json: { text: \"ERROR: The audio transcript was completely empty.\" } };\n}\n\n// 3. Define the filler words to hunt down (um, uh, ah, etc.)\nconst fillerRegex = /\\b(u+m+|u+h+|a+h+|like|you know|basically|well)\\b/gi;\nlet cleanText = rawText.replace(fillerRegex, \"\");\n\n// 4. Clean up any weird pauses or double spaces\ncleanText = cleanText.replace(/\\.{2,}/g, \" \"); // Removes \"...\"\ncleanText = cleanText.replace(/\\s{2,}/g, \" \"); // Turns double spaces into single spaces\ncleanText = cleanText.trim(); \n\n// 5. FAILSAFE: If the user literally ONLY said \"ummm\", and we deleted it, \n// return the original text so the bot doesn't crash on an empty string.\nif (cleanText === \"\") {\n  cleanText = rawText;\n}\n\n// 6. Output the perfectly clean text to the Merge node!\nreturn {\n  json: {\n    text: cleanText\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        816
+      ],
+      "id": "d1870c40-877c-4740-acc7-21448d7e828c",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('ChatBot').item.json.message.chat.id }}",
+        "text": "This service is not allowed",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        560
+      ],
+      "id": "3f289b13-cea0-4aa1-8441-fe62bb536d6a",
+      "name": "Fallback Output",
+      "webhookId": "0b313a90-eb60-43a1-9290-9009baae7e56",
+      "credentials": {
+        "telegramApi": {
+          "id": "IVluilR1ef6MyD9b",
+          "name": "Telegram account 5"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Crawl & Scrape Website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crawl & Scrape Website": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Vertex1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "ChatBot Brain",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "ChatBot Brain",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Vertex Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "ChatBot Brain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Vertex": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Website Content": {
+      "ai_tool": [
+        [
+          {
+            "node": "ChatBot Brain",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Booking": {
+      "ai_tool": [
+        [
+          {
+            "node": "ChatBot Brain",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Booking": {
+      "ai_tool": [
+        [
+          {
+            "node": "ChatBot Brain",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cancel Booking": {
+      "ai_tool": [
+        [
+          {
+            "node": "ChatBot Brain",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get ID wise Message": {
+      "main": [
+        [
+          {
+            "node": "ChatBot Brain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ChatBot": {
+      "main": [
+        [
+          {
+            "node": "Routing for Text & Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Get ID wise Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze audio": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "User Audio": {
+      "main": [
+        [
+          {
+            "node": "Analyze audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Routing for Text & Voice": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Fallback Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ChatBot Brain": {
+      "main": [
+        [
+          {
+            "node": "Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Booking Confirmation Mail": {
+      "ai_tool": [
+        [
+          {
+            "node": "ChatBot Brain",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "User Audio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Long Voice Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "ceb84a9b-fc78-4545-8e50-cdfe52b5ab1f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9fdfd304ff5a3cc018025d1fd0fa74bfce4e4115d5e3be6de481873f938aaa13"
+  },
+  "id": "aRAShLZEdqY90qhi",
+  "tags": []
+}
